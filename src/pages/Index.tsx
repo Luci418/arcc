@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useSimulatedData } from '@/hooks/useSimulatedData';
 import { useAWSData } from '@/hooks/useAWSData';
@@ -15,6 +15,11 @@ import { TimeRangeSelector } from '@/components/dashboard/TimeRangeSelector';
 import { WPSSettingsDialog } from '@/components/dashboard/WPSSettingsDialog';
 import { WeldImageClassifier } from '@/components/dashboard/WeldImageClassifier';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+//image module
+import { WeldImagePanel } from "@/components/dashboard/WeldImagePanel";
+import { useWeldImages } from "@/hooks/useWeldImages";
+import { useToast } from "@/hooks/use-toast";
+
 import {
   WPSSpecSet,
   WPS_SPECS,
@@ -38,7 +43,23 @@ const Index = ({ onLogout }: { onLogout?: () => void }) => {
   const [activePresetId, setActivePresetId] = useState('gmaw-mild-steel');
 
   const aws = useAWSData(selectedMachine, activeSpecs);
+  //image-module
+  const { toast } = useToast();
+  const { latest } = useWeldImages();
+  const lastAlertId = useRef<string | null>(null);
+  /*
+  useEffect(() => {
+    if (latest?.result === "bad_weld" && latest.id !== lastAlertId.current) {
+      lastAlertId.current = latest.id;
 
+      toast({
+        title: "Defective Weld Detected",
+        description: "AI detected a bad weld",
+        variant: "destructive",
+      });
+    }
+  }, [latest, toast]);
+*/
   const {
     machines,
     sessions: awsSessions,
@@ -293,11 +314,14 @@ const Index = ({ onLogout }: { onLogout?: () => void }) => {
         {/* Session History */}
         <SessionHistoryTable sessions={sessions} />
 
+        <WeldImagePanel weld={latest} />
+
         {/* Weld Image Classification */}
         <WeldImageClassifier sessionId={enrichedActiveSession?.id} />
       </main>
     </div>
   );
 };
+
 
 export default Index;

@@ -81,4 +81,14 @@ export function deleteMachine(machineId: string) {
   });
 }
 
+export const fetchWeldImages = async () => {
+  const res = await fetch(
+    "https://a39km4t04h.execute-api.us-east-1.amazonaws.com/weld-images"
+  );
+
+  const json = await res.json();
+
+  return json.data;
+};
+
 export { API_BASE };
